@@ -27,15 +27,15 @@ func main() {
 func setIcon(iconName string, configFile string) {
 	switch {
 	case iconName == "mouse":
-		systray.SetIcon(icon.Data)
+		systray.SetTemplateIcon(icon.Data, icon.Data)
 	case iconName == "cloud":
-		systray.SetIcon(icon.CloudIcon)
+		systray.SetTemplateIcon(icon.CloudIcon, icon.CloudIcon)
 	case iconName == "man":
-		systray.SetIcon(icon.ManIcon)
+		systray.SetTemplateIcon(icon.ManIcon, icon.ManIcon)
 	case iconName == "geometric":
-		systray.SetIcon(icon.GeometricIcon)
+		systray.SetTemplateIcon(icon.GeometricIcon, icon.GeometricIcon)
 	default:
-		systray.SetIcon(icon.Data)
+		systray.SetTemplateIcon(icon.Data, icon.Data)
 	}
 	if configFile != "" {
 		var settings AppSettings
@@ -85,13 +85,13 @@ func onReady() {
 
 		icons := systray.AddMenuItem("Icons", "icon of the app")
 		mouse := icons.AddSubMenuItem("Mouse", "Mouse icon")
-		mouse.SetIcon(icon.Data)
+		mouse.SetTemplateIcon(icon.Data, icon.Data)
 		cloud := icons.AddSubMenuItem("Cloud", "Cloud icon")
-		cloud.SetIcon(icon.CloudIcon)
+		cloud.SetTemplateIcon(icon.CloudIcon, icon.CloudIcon)
 		man := icons.AddSubMenuItem("Man", "Man icon")
-		man.SetIcon(icon.ManIcon)
+		man.SetTemplateIcon(icon.ManIcon, icon.ManIcon)
 		geometric := icons.AddSubMenuItem("Geometric", "Geometric")
-		geometric.SetIcon(icon.GeometricIcon)
+		geometric.SetTemplateIcon(icon.GeometricIcon, icon.GeometricIcon)
 
 		ammStop.Disable()
 		systray.AddSeparator()
