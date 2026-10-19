@@ -5,6 +5,8 @@ I would like to keep this app as simple as possible. Hence I will not be adding 
 
 If you would like new features, feel free to check out: https://github.com/Resousse/automatic-mouse-mover
 
+> **Fork update:** This repository is an updated fork of the original project at https://github.com/prashantgupta24/automatic-mouse-mover, with dependency/toolchain updates to keep it compiling on current macOS (including Apple Silicon).
+
 # Presenting the minimalistic Automatic-Mouse-Mover(AMM) app!
 
 [![version][version-badge]][releases] [![Go Report Card](https://goreportcard.com/badge/github.com/prashantgupta24/automatic-mouse-mover)](https://goreportcard.com/report/github.com/prashantgupta24/automatic-mouse-mover) [![godoc-badge][godoc-badge]][godoc-link] [![codecov](https://codecov.io/gh/prashantgupta24/automatic-mouse-mover/branch/master/graph/badge.svg)](https://codecov.io/gh/prashantgupta24/automatic-mouse-mover)
