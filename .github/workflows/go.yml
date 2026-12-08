@@ -10,7 +10,14 @@ on:
 jobs:
 
   build:
-    runs-on: macos-latest
+    # Build on both an Apple Silicon and an Intel runner: each one produces the
+    # same Universal app, and free macOS arm64 runners are often queued for a
+    # long time, so whichever gets a runner first gives a result.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ macos-15, macos-15-intel ]
+    runs-on: ${{ matrix.os }}
     steps:
     - uses: actions/checkout@v4
 
@@ -33,5 +40,5 @@ jobs:
     - name: Upload app
       uses: actions/upload-artifact@v4
       with:
-        name: amm-universal
+        name: amm-universal-${{ matrix.os }}
         path: bin/amm.zip
