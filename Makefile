@@ -20,11 +20,12 @@ SIGN_IDENTITY   ?= -
 # Extra codesign flags, e.g. "--options runtime --timestamp" for notarization.
 SIGN_FLAGS      ?=
 
-# Minimum macOS version. Go 1.26 itself requires macOS 12 (Monterey).
+# Minimum macOS version. Current Go toolchains emit objects for macOS 13 (Ventura),
+# so anything lower only produces "built for newer macOS" linker warnings.
 # Setting this explicitly also matters for the cgo code in robotgo/screenshot:
 # without it clang targets the SDK's macOS version, and APIs that are obsoleted
 # there (e.g. CGDisplayCreateImageForRect on macOS 15+) fail to compile.
-MACOSX_DEPLOYMENT_TARGET ?= 12.0
+MACOSX_DEPLOYMENT_TARGET ?= 13.0
 export MACOSX_DEPLOYMENT_TARGET
 GO_LDFLAGS      ?= -s -w
 
@@ -72,7 +73,11 @@ sign:
 
 verify:
 	lipo -info $(APP_BINARY)
-	@lipo $(APP_BINARY) -verify_arch arm64 x86_64 && echo "OK: Universal binary (arm64 + x86_64)"
+	@archs="$$(lipo -archs $(APP_BINARY))"; \
+	for arch in arm64 x86_64; do \
+		case " $$archs " in *" $$arch "*) ;; *) echo "ERROR: $$arch slice missing (found: $$archs)"; exit 1;; esac; \
+	done; \
+	echo "OK: Universal binary (arm64 + x86_64)"
 	file $(APP_BINARY)
 	@codesign --display --verbose=2 $(APP) 2>&1 | grep -E "Identifier|Signature|Authority|Format" || true
 

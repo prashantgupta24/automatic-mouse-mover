@@ -70,7 +70,7 @@ You just click on `Start`, and AMM will take care of moving your mouse whenever 
 
 ### Install from source
 
-Requirements: a Mac running macOS 12 or later, [Go](https://go.dev/dl/) 1.26 or later, and the Xcode command line tools (`xcode-select --install`), which provide `clang`, `lipo` and `codesign`.
+Requirements: a Mac running macOS 13 (Ventura) or later, [Go](https://go.dev/dl/) 1.26 or later, and the Xcode command line tools (`xcode-select --install`), which provide `clang`, `lipo` and `codesign`.
 
 ```sh
 git clone <this fork's URL>
