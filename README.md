@@ -137,6 +137,12 @@ Every 60 seconds, AMM uses [Activity tracker](https://github.com/prashantgupta24
 
 > All code is public and open-sourced so no worrying if there's nefarious intention involved in recording your activity or not.
 
+## Credits
+
+- **Original app:** [Prashant Gupta](https://github.com/prashantgupta24) and the contributors to [automatic-mouse-mover](https://github.com/prashantgupta24/automatic-mouse-mover).
+- **Dependency refresh for current macOS:** the [tmuplayer33/amm](https://github.com/tmuplayer33/amm) fork.
+- **Universal (Apple Silicon + Intel) edition:** Mahdi Keshavarz, working together with Claude (Anthropic) in December 2026.
+
 [version-badge]: https://img.shields.io/github/release/prashantgupta24/automatic-mouse-mover.svg
 [releases]: https://github.com/prashantgupta24/automatic-mouse-mover/releases
 [godoc-badge]: https://img.shields.io/badge/godoc-reference-blue.svg
