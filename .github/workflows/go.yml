@@ -2,9 +2,10 @@ name: Go
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "master", "universal-macos" ]
   pull_request:
     branches: [ "master" ]
+  workflow_dispatch:
 
 jobs:
 
@@ -20,3 +21,17 @@ jobs:
 
     - name: Test
       run: go test -v ./...
+
+    - name: Build Universal app
+      run: make zip
+
+    - name: Check architectures
+      run: |
+        lipo -info bin/amm.app/Contents/MacOS/amm
+        lipo bin/amm.app/Contents/MacOS/amm -verify_arch arm64 x86_64
+
+    - name: Upload app
+      uses: actions/upload-artifact@v4
+      with:
+        name: amm-universal
+        path: bin/amm.zip

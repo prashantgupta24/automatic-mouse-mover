@@ -8,6 +8,18 @@
 	<string>icon.icns</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.pg.amm</string>
+	<key>CFBundleName</key>
+	<string>amm</string>
+	<key>CFBundleDisplayName</key>
+	<string>Automatic Mouse Mover</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.4.0</string>
+	<key>CFBundleVersion</key>
+	<string>1.4.0</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>12.0</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>LSUIElement</key>

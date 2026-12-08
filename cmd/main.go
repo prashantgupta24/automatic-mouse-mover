@@ -109,7 +109,6 @@ func onReady() {
 				mouseMover.Start()
 				ammStart.Disable()
 				ammStop.Enable()
-				//notify.SendMessage("starting the app")
 
 			case <-ammStop.ClickedCh:
 				log.Infof("stopping the app")
@@ -132,7 +131,7 @@ func onReady() {
 				setIcon("geometric", configFile)
 			case <-about.ClickedCh:
 				log.Infof("Requesting about")
-				robotgo.Alert("Automatic-mouse-mover app v1.3.0", "Developed by Prashant Gupta. \n\nMore info at: https://github.com/prashantgupta24/automatic-mouse-mover", "OK", "")
+				robotgo.Alert("Automatic-mouse-mover app v1.4.0 (Universal)", "Developed by Prashant Gupta. \n\nMore info at: https://github.com/prashantgupta24/automatic-mouse-mover", "OK", "")
 			}
 		}
 

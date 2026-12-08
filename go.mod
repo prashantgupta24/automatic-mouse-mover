@@ -3,7 +3,6 @@ module github.com/prashantgupta24/automatic-mouse-mover
 go 1.26.0
 
 require (
-	github.com/deckarep/gosx-notifier v0.0.0-20180201035817-e127226297fb
 	github.com/getlantern/systray v1.2.2
 	github.com/go-vgo/robotgo v1.0.2
 	github.com/kirsle/configdir v0.0.0-20170128060238-e45d2f54772f
