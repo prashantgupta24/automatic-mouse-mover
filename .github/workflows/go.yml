@@ -2,21 +2,41 @@ name: Go
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "master", "universal-macos" ]
   pull_request:
     branches: [ "master" ]
+  workflow_dispatch:
 
 jobs:
 
   build:
-    runs-on: macos-12
+    # Build on both an Apple Silicon and an Intel runner: each one produces the
+    # same Universal app, and free macOS arm64 runners are often queued for a
+    # long time, so whichever gets a runner first gives a result.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ macos-15, macos-15-intel ]
+    runs-on: ${{ matrix.os }}
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v5
 
     - name: Set up Go
-      uses: actions/setup-go@v3
+      uses: actions/setup-go@v6
       with:
-        go-version: 1.21
+        go-version-file: go.mod
 
     - name: Test
       run: go test -v ./...
+
+    - name: Build Universal app
+      run: make zip
+
+    - name: Check architectures
+      run: make verify
+
+    - name: Upload app
+      uses: actions/upload-artifact@v5
+      with:
+        name: amm-universal-${{ matrix.os }}
+        path: bin/amm.zip

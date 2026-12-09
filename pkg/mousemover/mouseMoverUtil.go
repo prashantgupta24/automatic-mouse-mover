@@ -42,14 +42,14 @@ func moveAndCheck(state *state, movePixel int, mouseMoveSuccessCh chan bool) {
 		mouseMoveSuccessCh <- state.override.valueToReturn
 		return
 	}
-	currentX, currentY := robotgo.GetMousePos()
+	currentX, currentY := robotgo.Location()
 	moveToX := currentX + movePixel
 	moveToY := currentY + movePixel
 	robotgo.Move(moveToX, moveToY)
 
 	//check if mouse moved. Sometimes mac users need to give
 	//extra permission for controlling the mouse
-	movedX, movedY := robotgo.GetMousePos()
+	movedX, movedY := robotgo.Location()
 	if movedX == currentX && movedY == currentY {
 		mouseMoveSuccessCh <- false
 	} else {

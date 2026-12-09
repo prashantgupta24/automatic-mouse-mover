@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 
 	"github.com/getlantern/systray"
@@ -12,6 +13,28 @@ import (
 	"github.com/prashantgupta24/automatic-mouse-mover/pkg/mousemover"
 	log "github.com/sirupsen/logrus"
 )
+
+const (
+	appVersion = "1.4.0"
+	repoURL    = "https://github.com/MahdiKeshavarz/automatic-mouse-mover"
+	aboutTitle = "Automatic Mouse Mover " + appVersion + " (Universal)"
+	aboutText  = "Keeps your Mac awake by gently nudging the cursor whenever you step away.\n\n" +
+		"This Universal edition runs natively on Apple Silicon and Intel Macs, " +
+		"with no Rosetta needed. It was rebuilt in December 2026 by Mahdi Keshavarz, " +
+		"working together with Claude (Anthropic): new dependencies, a Universal " +
+		"build, code signing and a refreshed guide.\n\n" +
+		"Original app by Prashant Gupta, with thanks to every contributor.\n" +
+		"MIT License."
+)
+
+// showAbout displays the About dialog and opens the project page if asked.
+func showAbout() {
+	if robotgo.Alert(aboutTitle, aboutText, "Open on GitHub", "Close") {
+		if err := exec.Command("open", repoURL).Start(); err != nil {
+			log.Errorf("could not open %s: %v", repoURL, err)
+		}
+	}
+}
 
 type AppSettings struct {
 	Icon string `json:"icon"`
@@ -78,7 +101,7 @@ func onReady() {
 		}
 		setIcon(settings.Icon, "")
 
-		about := systray.AddMenuItem("About AMM", "Information about the app")
+		about := systray.AddMenuItem("About AMM", "About Automatic Mouse Mover")
 		systray.AddSeparator()
 		ammStart := systray.AddMenuItem("Start", "start the app")
 		ammStop := systray.AddMenuItem("Stop", "stop the app")
@@ -109,7 +132,6 @@ func onReady() {
 				mouseMover.Start()
 				ammStart.Disable()
 				ammStop.Enable()
-				//notify.SendMessage("starting the app")
 
 			case <-ammStop.ClickedCh:
 				log.Infof("stopping the app")
@@ -132,7 +154,7 @@ func onReady() {
 				setIcon("geometric", configFile)
 			case <-about.ClickedCh:
 				log.Infof("Requesting about")
-				robotgo.Alert("Automatic-mouse-mover app v1.3.0", "Developed by Prashant Gupta. \n\nMore info at: https://github.com/prashantgupta24/automatic-mouse-mover", "OK", "")
+				go showAbout()
 			}
 		}
 

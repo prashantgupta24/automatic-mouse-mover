@@ -1,9 +1,6 @@
-
-## Stable build. Might not be willing to add anything new unless something breaks with macOS versions.
-
-I would like to keep this app as simple as possible. Hence I will not be adding more functionality to it. Thanks for everyone who contributed in making it awesome!
-
-If you would like new features, feel free to check out: https://github.com/Resousse/automatic-mouse-mover
+> **This is a fork of [prashantgupta24/automatic-mouse-mover](https://github.com/prashantgupta24/automatic-mouse-mover) that builds a native Universal macOS app (Apple Silicon `arm64` + Intel `x86_64`).**
+>
+> The upstream release ships an Intel-only binary, which runs on Apple Silicon only through Rosetta. Apple is ending Rosetta support for regular apps with macOS 28 ([Apple support article](https://support.apple.com/en-us/102527)), so this fork builds both architectures into one app, removes the unused Intel-only notification helper, updates Go and all dependencies, and code-signs the bundle.
 
 # Presenting the minimalistic Automatic-Mouse-Mover(AMM) app!
 
@@ -26,7 +23,9 @@ Introducing the simplest app that has the sole purpose of **moving your mouse po
 - [How to install](#how-to-install)
   - [Install from binary](#install-from-binary)
   - [Install from source](#install-from-source)
+  - [Code signing](#code-signing)
 - [Granting access for moving the mouse cursor](#granting-access-for-moving-the-mouse-cursor)
+  - [After installing or updating: re-grant Accessibility](#after-installing-or-updating-re-grant-accessibility)
 - [How it works](#how-it-works)
 
 <!-- /code_chunk_output -->
@@ -61,9 +60,9 @@ You just click on `Start`, and AMM will take care of moving your mouse whenever 
 
 ### Install from binary
 
-1. Download the latest `amm.app.zip` from the [releases](https://github.com/prashantgupta24/automatic-mouse-mover/releases) page, unzip it, and copy the .app to your `Applications` folder like any other application.
+1. Download the latest `amm.zip` from this fork's [releases](../../releases) page (the upstream releases are Intel-only), unzip it, and copy the .app to your `Applications` folder like any other application. You can also build the zip yourself with `make zip` (see below).
 
-1. Since the application is not notarized, you will need to right click on the .app and choose Open.
+1. Since the application is not notarized, macOS blocks the first launch. On macOS 15 and later, try to open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. On older macOS, right click the .app and choose Open.
 
 1. You will see a scary message that warns you about all the bad things that the app can do to your computer. If you are paranoid (fair enough, you don't really know me that well) then you can skip to the section which builds the app from source. That way you can see what exactly the app does (You can check that the application makes no connections to the internet whatsoever).
 
@@ -71,9 +70,43 @@ You just click on `Start`, and AMM will take care of moving your mouse whenever 
 
 ### Install from source
 
-Make sure you have `go` installed. Once that is done, clone this repo and run `Make`, it should create the `amm.app` and open the folder where it was built for you. Copy the .app to your `Applications` folder like any other application.
+Requirements: a Mac running macOS 13 (Ventura) or later, [Go](https://go.dev/dl/) 1.26 or later, and the Xcode command line tools (`xcode-select --install`), which provide `clang`, `lipo` and `codesign`.
 
-Double click on the app, and the cute `mouse` should appear on your taskbar on top of your screen. Once you click on `Start`, you might encounter an initial `Access request` which I've discussed in the next section. If not, then you are all set!
+```sh
+git clone <this fork's URL>
+cd automatic-mouse-mover
+make
+```
+
+`make` builds the app twice with cgo enabled, once for `GOARCH=arm64` and once for `GOARCH=amd64`, merges the two binaries into one Universal binary with `lipo -create`, puts it in `bin/amm.app`, signs it, checks the architectures and opens the `bin` folder. Copy `amm.app` to your `Applications` folder.
+
+Other targets:
+
+| Command | What it does |
+|---|---|
+| `make build` | Build and sign `bin/amm.app` without opening Finder |
+| `make verify` | Print `lipo -info`, `file` and the code signature of the app |
+| `make zip` | Build, then package `bin/amm.zip` for sharing |
+| `make test` | Run the tests |
+
+A successful build ends with:
+
+```
+Architectures in the fat file: ./bin/amm.app/Contents/MacOS/amm are: x86_64 arm64
+OK: Universal binary (arm64 + x86_64)
+```
+
+In Finder, **Get Info** on `amm.app` now shows **Kind: Application (Universal)**, and on Apple Silicon it runs natively without Rosetta.
+
+**Troubleshooting:** an error like `'CGDisplayCreateImageForRect' is unavailable: obsoleted in macOS 15.0` comes from the old upstream dependencies (`kbinani/screenshot` via robotgo rc2). This fork's `go.mod` no longer uses them; make sure you are on this fork's code and build with `make`, which also sets `MACOSX_DEPLOYMENT_TARGET`.
+
+### Code signing
+
+By default the app is signed ad-hoc (`codesign --force --deep --sign -`), which is enough to run it on your own Mac. The identity is a Makefile variable, so a Developer ID certificate can be used for distribution and notarization:
+
+```sh
+make build SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" SIGN_FLAGS="--options runtime --timestamp"
+```
 
 ## Granting access for moving the mouse cursor
 
@@ -85,15 +118,30 @@ Don't worry, it's nothing sinister, it's just that Mac doesn't allow apps to gai
 
 In order to resolve this error you need to:
 
-> Go to System Preferences -> Security & Privacy -> Privacy -> Accessibility and allow the `amm` app to gain access.
+> Go to System Settings -> Privacy & Security -> Accessibility (System Preferences -> Security & Privacy -> Privacy -> Accessibility on older macOS) and allow the `amm` app to gain access.
 
 If you still see the error, try to quit and start the app again (the age-old way of fixing everything).
+
+### After installing or updating: re-grant Accessibility
+
+macOS ties the Accessibility permission to the app's code signature. Every new build has a new signature, so after installing this version, or replacing an older `amm.app` (including the upstream Intel build), the old permission no longer applies and the mouse will not move. To fix it:
+
+1. Quit AMM.
+2. Open **System Settings → Privacy & Security → Accessibility**.
+3. Select **amm** in the list and remove it with the **−** button.
+4. Start AMM again, click **Start**, and allow access when asked (or add `amm.app` with the **+** button and switch it on).
 
 ## How it works
 
 Every 60 seconds, AMM uses [Activity tracker](https://github.com/prashantgupta24/activity-tracker) to track the various changes that happened in your system during that time, like cursor movement, mouse clicks, screen changes etc. Whenever `AMM` detects a change in the system, it knows that the system is busy and will not do anything. If not, it moves the mouse cursor ever so slightly, enough to keep your Mac awake for eternity.
 
 > All code is public and open-sourced so no worrying if there's nefarious intention involved in recording your activity or not.
+
+## Credits
+
+- **Original app:** [Prashant Gupta](https://github.com/prashantgupta24) and the contributors to [automatic-mouse-mover](https://github.com/prashantgupta24/automatic-mouse-mover).
+- **Dependency refresh for current macOS:** the [tmuplayer33/amm](https://github.com/tmuplayer33/amm) fork.
+- **Universal (Apple Silicon + Intel) edition:** Mahdi Keshavarz, working together with Claude (Anthropic) in December 2026.
 
 [version-badge]: https://img.shields.io/github/release/prashantgupta24/automatic-mouse-mover.svg
 [releases]: https://github.com/prashantgupta24/automatic-mouse-mover/releases

@@ -8,6 +8,20 @@
 	<string>icon.icns</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.pg.amm</string>
+	<key>CFBundleName</key>
+	<string>amm</string>
+	<key>CFBundleDisplayName</key>
+	<string>Automatic Mouse Mover</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.4.0</string>
+	<key>CFBundleVersion</key>
+	<string>1.4.0</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>© 2019 Prashant Gupta. Universal edition © 2026 Mahdi Keshavarz, built together with Claude (Anthropic). MIT License.</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>13.0</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>LSUIElement</key>
